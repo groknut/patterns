@@ -3,6 +3,7 @@ from datetime import datetime
 
 from Src.Core.abstract_observabile import abstract_observabile
 from Src.Core.event_type import event_type
+from Src.Dtos.event_dto import event_dto
 from Src.Logics.observer import observer
 
 
@@ -37,7 +38,7 @@ class logger_service(abstract_observabile):
     def log_file(self, value: str) -> None:
         self.__log_file = value
 
-    def handler(self, event_types: str, params: object = None) -> None:
+    def handler(self, event_types: str, params: event_dto | None = None) -> None:
         """Обработка и запись события в лог"""
         if event_types not in self.__events:
             return
@@ -45,10 +46,16 @@ class logger_service(abstract_observabile):
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         description = event_type.events().get(event_types, "")
         desc_part = f" {description}" if description else ""
-        details = f" | {params}" if params is not None else ""
+
+        if params is not None and hasattr(params, "to_dict"):
+            details = f" | {params.to_dict()}"
+        elif params is not None:
+            details = f" | {params}"
+        else:
+            details = ""
+
         line = f"[{now}] | [{event_types}]{desc_part}{details}"
 
-        print(line)
         log_dir = os.path.dirname(self.__log_file)
         if log_dir:
             os.makedirs(log_dir, exist_ok=True)

@@ -1,4 +1,5 @@
 from Src.Core.event_type import event_type
+from Src.Dtos.event_dto import event_dto
 from Src.Logics.observer import observer
 import uvicorn
 import yaml
@@ -25,7 +26,13 @@ async def log_web_calls(request, call_next):
     try:
         observer.create(
             event_type.web_call(),
-            {"method": request.method, "path": request.url.path},
+            event_dto(
+                event_type=event_type.web_call(),
+                source="web_middleware",
+                action=request.method,
+                message=f"{request.method} {request.url.path}",
+                data={"method": request.method, "path": request.url.path},
+            ),
         )
     except Exception as e:
         print(f"[logger] web_call error: {e}")

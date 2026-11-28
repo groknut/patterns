@@ -3,6 +3,7 @@ from datetime import date
 
 from Src.Core.event_type import event_type
 from Src.Dtos.balance_dto import balance_dto
+from Src.Dtos.event_dto import event_dto
 from Src.Dtos.filter_condition_enum import filter_condition_enum
 from Src.Dtos.filter_dto import filter_dto
 from Src.Logics.observer import observer
@@ -26,12 +27,20 @@ class balance_service:
 
         observer.create(
             event_type.storage_operation(),
-            {
-                "action": "build_balance",
-                "start_date": start_date.isoformat(),
-                "end_date": end_date.isoformat(),
-                "movements_count": len(movements),
-            },
+            observer.create(
+                event_type.storage_operation(),
+                event_dto(
+                    event_type=event_type.storage_operation(),
+                    source="balance_service",
+                    action="build_balance",
+                    message=f"ОСВ за {start_date} — {end_date}",
+                    data={
+                        "start_date": start_date.isoformat(),
+                        "end_date": end_date.isoformat(),
+                        "movements_count": len(movements),
+                    },
+                ),
+            )
         )
 
         # Базовый прототип + пользовательский фильтр (например, по name)
@@ -82,7 +91,16 @@ class balance_service:
             ))
         observer.create(
             event_type.storage_operation(),
-            {"action": "balance_built", "rows": len(result)},
+            observer.create(
+                event_type.storage_operation(),
+                event_dto(
+                    event_type=event_type.storage_operation(),
+                    source="balance_service",
+                    action="balance_built",
+                    message=f"ОСВ сформирована: {len(result)} строк",
+                    data={"rows": len(result)},
+                ),
+            ),
         )
         return result
 

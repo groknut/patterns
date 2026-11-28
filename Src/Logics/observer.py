@@ -1,5 +1,6 @@
 from Src.Core.abstract_observabile import abstract_observabile
 from Src.Core.validator import validator
+from Src.Dtos.event_dto import event_dto
 
 
 class observer:
@@ -27,7 +28,7 @@ class observer:
                 observer.handlers.remove(handler)
 
     @staticmethod
-    def create(event_types: str, params: object = None) -> None:
+    def create(event_types: str, params: event_dto | None = None) -> None:
         """Вызвать сообщение"""
         for handler in observer.handlers:
             if handler is not None:

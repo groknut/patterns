@@ -3,6 +3,7 @@ import json
 from Src.Core.abstract_manager import abstract_manager
 from Src.Core.event_type import event_type
 from Src.Core.validator import validator
+from Src.Dtos.event_dto import event_dto
 from Src.Dtos.report_type_dto import report_type_enum
 from Src.Logics.convert_factory import convert_factory
 from Src.Logics.observer import observer
@@ -32,8 +33,15 @@ class settings_manager(abstract_manager):
 
                 observer.create(
                     event_type.load_settings(),
-                    {"file": inner_file_name, "is_loaded": True},
+                    event_dto(
+                        event_type=event_type.load_settings(),
+                        source="settings_manager",
+                        action="load",
+                        message=f"Загружены настройки из {inner_file_name}",
+                        data={"file": inner_file_name, "is_loaded": True},
+                    ),
                 )
+
         except FileNotFoundError:
             print("[error] File not found")
         except:

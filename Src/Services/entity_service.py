@@ -2,6 +2,7 @@ from collections import defaultdict
 from typing import Iterator
 
 from Src.Core.event_type import event_type
+from Src.Dtos.event_dto import event_dto
 from Src.Logics.observer import observer
 from Src.Logics.prototypes import filter_prototype, balance_prototype
 
@@ -57,7 +58,16 @@ class EntityService:
         self.__refs = None
         observer.create(
             event_type.crud_operation(),
-            {"action": "create", "type": etype.value, "id": obj.id, "name": obj.name},
+            observer.create(
+                event_type.crud_operation(),
+                event_dto(
+                    event_type=event_type.crud_operation(),
+                    source="entity_service",
+                    action="create",
+                    message=f"Создан {etype.value} {obj.name}",
+                    data={"type": etype.value, "id": obj.id, "name": obj.name},
+                ),
+            ),
         )
         return self.__factory.convert(obj)
 
@@ -74,7 +84,16 @@ class EntityService:
         self.__refs = None
         observer.create(
             event_type.crud_operation(),
-            {"action": "update", "type": etype.value, "id": obj.id, "name": obj.name},
+            observer.create(
+                event_type.crud_operation(),
+                event_dto(
+                    event_type=event_type.crud_operation(),
+                    source="entity_service",
+                    action="update",
+                    message=f"Обновлён {etype.value} {obj.name}",
+                    data={"type": etype.value, "id": obj.id, "name": obj.name},
+                ),
+            ),
         )
         return self.__factory.convert(obj)
 
@@ -86,7 +105,16 @@ class EntityService:
         del coll[code]
         observer.create(
             event_type.crud_operation(),
-            {"action": "delete", "type": etype.value, "id": code},
+            observer.create(
+                event_type.crud_operation(),
+                event_dto(
+                    event_type=event_type.crud_operation(),
+                    source="entity_service",
+                    action="delete",
+                    message=f"Удалён {etype.value} {code}",
+                    data={"type": etype.value, "id": code},
+                ),
+            ),
         )
         self.__refs = None
 
