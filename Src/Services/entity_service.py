@@ -101,22 +101,36 @@ class EntityService:
         coll = self.__collection(etype)
         if code not in coll:
             raise self.__err(404, f"Объект {code} не найден")
+
+        if etype == entity_type_enum.NOMENCLATURE:
+            obj = coll[code]
+            observer.create(
+                event_type.nomenclature_delete(),
+                event_dto(
+                    event_type=event_type.nomenclature_delete(),
+                    source="entity_service",
+                    action="before_delete",
+                    message=f"Удаление номенклатуры «{obj.name}»",
+                    data={"id": code, "name": obj.name},
+                ),
+            )
+            self.__refs = None
+
         self.__guard(code, "Нельзя удалить")
+
         del coll[code]
+        self.__refs = None
+
         observer.create(
             event_type.crud_operation(),
-            observer.create(
-                event_type.crud_operation(),
-                event_dto(
-                    event_type=event_type.crud_operation(),
-                    source="entity_service",
-                    action="delete",
-                    message=f"Удалён {etype.value} {code}",
-                    data={"type": etype.value, "id": code},
-                ),
+            event_dto(
+                event_type=event_type.crud_operation(),
+                source="entity_service",
+                action="delete",
+                message=f"Удалён {etype.value} {code}",
+                data={"type": etype.value, "id": code},
             ),
         )
-        self.__refs = None
 
     def find_references(self, target_id: str) -> list[EntityReference]:
         """O(1) lookup — индекс строится лениво"""
@@ -133,6 +147,9 @@ class EntityService:
         """Бросает 409, если на объект есть ссылки."""
         refs = self.find_references(code)
         if refs:
+            print(f"\n[DEBUG] Ссылки на {code}:")
+            for r in refs:
+                print(f"  {r.entity_type} → {r.entity_name} (поле: {r.field})")
             raise self.__err(409, f"{prefix}: {len(refs)} ссылок", references=refs)
 
     def __iter_object_refs(self, obj) -> Iterator[tuple[str, abstract_model]]:

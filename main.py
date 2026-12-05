@@ -1,6 +1,7 @@
 from Src.Core.event_type import event_type
 from Src.Dtos.event_dto import event_dto
 from Src.Logics.observer import observer
+from Src.Services.recipe_cleanup_service import recipe_cleanup_service
 import uvicorn
 import yaml
 from fastapi import FastAPI
@@ -16,9 +17,10 @@ _storage.convert(_sm.settings.is_first)
 
 from Src.Routers import entity_router, report_router
 
-app = FastAPI()
-
 logger_service(log_file="logs/app.log")
+recipe_cleanup_service()
+
+app = FastAPI()
 
 @app.middleware("http")
 async def log_web_calls(request, call_next):
