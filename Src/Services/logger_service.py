@@ -18,6 +18,7 @@ class logger_service(abstract_observabile):
         event_type.crud_operation(),
         event_type.storage_operation(),
         event_type.web_call(),
+        event_type.nomenclature_delete()
     )
 
     def __new__(cls, *args, **kwargs):

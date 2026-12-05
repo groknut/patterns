@@ -26,6 +26,12 @@ class event_type:
         """Вызов web метода"""
         return "web_call"
 
+    
+    @staticmethod
+    def nomenclature_delete() -> str:
+        """Удаление номенклатуры (для очистки рецептов)"""
+        return "nomenclature_delete"
+
     @staticmethod
     def events() -> dict:
         """Словарь зарегистрированных событий и их описаний"""
